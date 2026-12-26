@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 40'%3E%3Cpath fill='%23ed202b' d='M2 32C4 13 24 22 23 6Q23 1 34 1C26 8 38 17 20 22Q7 25 2 32Z'/%3E%3Cpath fill='%23232626' d='M3 36C7 21 26 28 31 17C31 30 15 26 17 34Q18 37 20 33C20 39 12 41 11 34Q11 31 14 29Q7 31 3 36Z'/%3E%3C/svg%3E">
+  <title>教育部学籍在线验证报告</title>
+  <style>
+    :root {
+      --ink: #202d2f;
+      --dim: #858e97;
+      --teal: #008b91;
+      --tint: #edfafa;
+      --line: #e6e8ea;
+      --gutter: 18px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; padding-top: env(safe-area-inset-top); background: white }
+    button, input, textarea { font: inherit; color: inherit }
+    button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:disabled { cursor: default }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px }
+    button:enabled:active { opacity: .67 }
+    svg { display: block; flex-shrink: 0 }
+    [hidden] { display: none !important }
+    /* 以小米 13 长截图的 800 个横向单位为基准，随可用视口等比缩放。 */
+    .page {
+      --width: min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)), 430px);
+      --u: calc(var(--width) / 800);
+      margin-inline: auto;
+      width: var(--width);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: "MiSans", "Roboto", "PingFang SC", Arial, "Noto Sans CJK SC", sans-serif;
+    }
+    header, .tools, .brand { display: flex; align-items: center }
+    header {
+      height: calc(100 * var(--u));
+      justify-content: space-between;
+      padding: 0 calc(16 * var(--u)) 0 calc(32 * var(--u));
+      border-bottom: 1px solid #eaeaea;
+      color: #252325;
+    }
+    .brand { white-space: nowrap; line-height: 1; padding-top: calc(6 * var(--u)) }
+    .brand svg { width: calc(47 * var(--u)); height: calc(58 * var(--u)) }
+    .brand strong {
+      font-size: calc(42 * var(--u));
+      font-weight: 800;
+      margin: 0 calc(15 * var(--u)) 0 calc(8 * var(--u));
+    }
+    .brand span {
+      font-size: calc(30 * var(--u));
+      color: #555b5a;
+      border-left: 1px solid #e5e5e5;
+      padding-left: calc(18 * var(--u));
+      line-height: calc(42 * var(--u));
+    }
+    #menu { width: calc(88 * var(--u)); height: 100% }
+    #menu svg { width: calc(42 * var(--u)); height: auto }
+    .tools {
+      height: calc(124 * var(--u));
+      padding-left: calc(34 * var(--u));
+      font-size: max(12px, calc(25.5 * var(--u)));
+      white-space: nowrap;
+    }
+    .tools span { margin-right: calc(22 * var(--u)) }
+    .lang {
+      color: #898989;
+      width: calc(85 * var(--u));
+      height: calc(59 * var(--u));
+      position: relative;
+    }
+    .lang::after { position: absolute; content: ""; inset: -8px 0 }
+    .lang + .lang { margin-left: calc(4 * var(--u)) }
+    .lang[aria-pressed=true] { background: #edf8fa; color: #139fa3 }
+    #download { margin-left: auto; width: calc(98 * var(--u)); height: 100%; color: #8b9194 }
+    #download svg { width: calc(40 * var(--u)); height: auto }
+    #lock {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 7px;
+      gap: 8px;
+      background: var(--tint);
+      color: #00777d;
+      font-weight: 600;
+    }
+    #lock[aria-pressed=true] { background: var(--teal); color: white }
+    main { padding-top: calc(19 * var(--u)); flex: 1 }
+    h1 {
+      text-align: center;
+      font-size: calc(36 * var(--u));
+      color: #253432;
+      line-height: calc(54 * var(--u));
+      font-weight: 600;
+      margin: 0;
+    }
+    .course-note {
+      margin: 0;
+      text-align: center;
+      font-size: max(12px, calc(24 * var(--u)));
+      font-weight: 500;
+      color: #a4492a;
+      line-height: calc(55 * var(--u));
+    }
+    #photo {
+      display: block;
+      width: calc(166.5 * var(--u));
+      height: calc(222 * var(--u));
+      margin: 0 auto;
+      background: white;
+      overflow: hidden;
+      border-radius: calc(4 * var(--u));
+    }
+    #photo img, #photo svg { display: block; width: 100%; height: 100%; object-fit: cover }
+    #photo + .course-note { line-height: calc(65 * var(--u)) }
+    #upload { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none }
+    #fields { margin: 0; padding-bottom: calc(8.5 * var(--u)) }
+    .row {
+      display: grid;
+      grid-template-columns: 30.875% 59.5%;
+      align-items: start;
+      column-gap: 5.375%;
+      min-height: calc(74.5 * var(--u));
+      font-size: max(13px, calc(29.8 * var(--u)));
+      line-height: calc(44 * var(--u));
+      scroll-margin-top: 50px;
+    }
+    .row dt { text-align: right; color: #909090; margin: 0 }
+    .row dd { min-width: 0; margin: 0 }
+    .row textarea, .value {
+      display: block;
+      white-space: pre-wrap;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      line-height: inherit;
+      background: transparent;
+      overflow-wrap: anywhere;
+      min-height: calc(44 * var(--u));
+    }
+    .row textarea {
+      -webkit-appearance: none;
+      resize: none;
+      overflow: hidden;
+      outline: none;
+      caret-color: var(--teal);
+      scroll-margin-block: 50px;
+    }
+    .row textarea:focus { background: var(--tint); box-shadow: 0 0 0 4px var(--tint) }
+    textarea::placeholder { color: transparent }
+    textarea:focus::placeholder { color: #9aa7a9 }
+    .row:has(#enroll, #birth, #grad, #update) dd { letter-spacing: .01em }
+    .row.code dd { letter-spacing: .02em }
+    .row.found dd { background: #fff5d5; box-shadow: 0 0 0 4px #fff5d5 }
+    main:lang(en) h1 { font-size: calc(37 * var(--u)) }
+    main:lang(en) .row dt { font-size: max(12px, calc(26 * var(--u))); padding-left: 5px; overflow-wrap: anywhere }
+    footer {
+      text-align: center;
+      background: #272727;
+      color: #aaa;
+      padding: calc(24 * var(--u)) 0 calc(24 * var(--u) + env(safe-area-inset-bottom));
+      font-size: max(12px, calc(25.5 * var(--u)));
+      line-height: calc(43 * var(--u));
+    }
+    #notice {
+      position: fixed;
+      bottom: calc(30px + env(safe-area-inset-bottom));
+      z-index: 3;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #192c30f2;
+      border-radius: 8px;
+      color: white;
+      text-align: center;
+      padding: 12px 18px;
+      width: max-content;
+      max-width: 90%;
+      font-size: 15px;
+      pointer-events: none;
+    }
+    #notice:empty { display: none }
+    #warning { color: #8b4b15; background: #fff5e5; font-size: 14px; padding: 10px var(--gutter) }
+    dialog {
+      color: var(--ink);
+      padding: 22px;
+      width: min(360px, 90%);
+      max-height: 80vh;
+      max-height: 80dvh;
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 10px 48px #10222626;
+    }
+    dialog::backdrop { background: #10222659 }
+    .heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px }
+    h2 { margin: 0; font-size: 20px }
+    #close { width: 40px; height: 40px; color: #75838a; margin: -6px -8px -6px 0 }
+    dialog p { font-size: 15px; line-height: 1.65; color: #53626a; margin: 8px 0 16px }
+    .choice { width: 100%; justify-content: flex-start; min-height: 50px; border-top: 1px solid var(--line); text-align: left; overflow-wrap: anywhere }
+    .choice:disabled { color: #9da4aa }
+    .choice:enabled:hover { color: var(--teal) }
+    .confirm { display: flex; gap: 10px; margin-top: 22px }
+    .confirm button { flex: 1; height: 44px; background: #f1f4f5; border-radius: 7px }
+    .confirm .primary { background: var(--teal); color: white }
+    .confirm .danger { background: #b53434 }
+    #query { width: 100%; border-radius: 7px; border: 1px solid #cbd3d5; padding: 10px; margin: 2px 0 14px; font-size: 16px }
+    @media print {
+      @page { margin: 12mm }
+      #menu, .tools, dialog, #notice, #warning, .row textarea { display: none !important }
+      .page { width: 100%; min-height: 0 }
+      header { height: 40px }
+      main { padding-top: 14px }
+      h1 { font-size: 21px }
+      .course-note { font-size: 14px; line-height: 32px; font-weight: 700 }
+      #photo { width: 75px; height: 100px }
+      #fields { width: 85%; margin: auto }
+      .row { min-height: 0; margin-bottom: 8px; font-size: 16px; grid-template-columns: 42% 1fr; line-height: 1.4; break-inside: avoid }
+      .row .value { min-height: 1.4em }
+      main:lang(en) .row dt, .row.code dd { font-size: 15px }
+      .row .value[hidden] { display: block !important }
+      footer { color: #545c62; background: white; border-top: 1px solid var(--line); font-size: 12px; padding: 8px }
+    }
+    /* 高等学籍页。尺寸根据第二张长截图的宽度换算。 */
+    #studentView {
+      --s: calc(var(--width) / 967);
+      --edge: calc(41 * var(--s));
+      padding: 0 var(--edge) calc(40 * var(--s) + env(safe-area-inset-bottom));
+      color: #333;
+    }
+    .student-nav {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      height: calc(100 * var(--s));
+      padding-top: calc(4 * var(--s));
+      grid-template-rows: 100%;
+    }
+    .student-nav h1 {
+      color: #333;
+      font-size: calc(39 * var(--s));
+      line-height: 1.25;
+      font-weight: 500;
+    }
+    .student-nav a, #studentView #menu {
+      display: grid;
+      place-content: center;
+      width: 44px;
+      height: 44px;
+      color: #333;
+    }
+    .student-nav a { margin-left: calc(15 * var(--s) - 22px) }
+    .student-nav a svg { width: calc(22 * var(--s)); height: auto }
+    #studentView #menu { justify-self: end; margin-right: calc(25 * var(--s) - 22px) }
+    #studentView .course-note { font-size: max(11px, calc(27 * var(--s))); line-height: calc(36 * var(--s)); margin-bottom: calc(8 * var(--s)) }
+    .survey { width: 100%; height: auto; border-radius: calc(16 * var(--s)); margin-bottom: calc(26 * var(--s)) }
+    .student-card {
+      color: white;
+      padding: calc(51 * var(--s)) var(--edge) calc(46 * var(--s));
+      border-radius: calc(16 * var(--s));
+      background: linear-gradient(178deg, #1cab82, #42cb95);
+      box-shadow: 0 calc(12 * var(--s)) calc(23 * var(--s)) #1db9734a;
+    }
+    .identity { display: grid; grid-template-columns: 15% 15% 1fr; column-gap: 3.75%; align-items: start }
+    .student-card button { min-width: 0; justify-content: flex-start; text-align: left; overflow-wrap: anywhere }
+    .portrait {
+      flex-direction: column;
+      gap: calc(12 * var(--s));
+      font-size: calc(23 * var(--s));
+      line-height: calc(36 * var(--s));
+      color: #e4fff6;
+      white-space: nowrap;
+    }
+    .portrait img, .portrait svg {
+      display: block;
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      border-radius: calc(14 * var(--s));
+      border: 1px solid #ffffffad;
+      background: white;
+    }
+    #degreePhoto svg { background: #ebebeb; border: none }
+    .bio { min-width: 0; padding-top: calc(16 * var(--s)); font-size: calc(31 * var(--s)) }
+    .bio [data-field=name] { font-size: calc(41 * var(--s)); display: block; width: 100%; line-height: calc(56 * var(--s)) }
+    .bio-line { display: flex; align-items: flex-start; gap: calc(30 * var(--s)); line-height: calc(48 * var(--s)); margin-top: calc(6 * var(--s)) }
+    .bio-line button:first-child { flex-shrink: 0; max-width: 30% }
+    .school-line, .study-line { display: flex; align-items: center; gap: calc(24 * var(--s)) }
+    #studentView .student-card .course-note { margin: 0; line-height: calc(53 * var(--s)); color: #073f35; font-weight: 700 }
+    .school-line { justify-content: space-between; min-height: calc(65 * var(--s)); font-size: calc(46 * var(--s)); line-height: 1.25 }
+    .school-line [data-field=level] {
+      background: #606c70;
+      width: fit-content;
+      justify-content: center;
+      font-size: calc(31 * var(--s));
+      border-radius: 2em;
+      padding: .2em .7em;
+      flex-shrink: 0;
+      max-width: 44%;
+    }
+    .study-line { margin-top: calc(18 * var(--s)); font-size: calc(34 * var(--s)); line-height: calc(52 * var(--s)); gap: calc(38 * var(--s)) }
+    .study-line::before { content: ""; order: 1; height: 1.1em; width: 1px; flex-shrink: 0; background: #ffffffbf }
+    .study-line button:last-child { order: 2 }
+    .student-card [data-field]:empty::before { content: attr(data-prompt); color: #effff7; font-size: .88em }
+    #studentFields { margin-top: calc(59 * var(--s)) }
+    .detail {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 35.25% 1fr;
+      column-gap: 5.85%;
+      align-items: start;
+      text-align: left;
+      min-height: calc(87.5 * var(--s));
+      padding-block: calc(15 * var(--s));
+      font-size: max(13px, calc(36 * var(--s)));
+      line-height: 1.48;
+      overflow-wrap: anywhere;
+    }
+    .detail span:first-child { color: #999; text-align: right }
+    .detail span:last-child { white-space: pre-wrap }
+    #viewReport {
+      display: grid;
+      place-items: center;
+      background: #26b488;
+      color: white;
+      text-decoration: none;
+      font-size: calc(40 * var(--s));
+      line-height: 1.25;
+      border-radius: calc(5 * var(--s));
+      min-height: calc(118 * var(--s));
+      margin-top: calc(45 * var(--s));
+    }
+    #viewReport:active { background: #118d6c }
+    #editStudent {
+      display: block;
+      width: 100%;
+      border: 1px solid #a2bcba;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 16px;
+    }
+    #switchView { justify-content: space-between; font-weight: 600; color: #007d70 }
+    #switchView::after { content: "›"; font-size: 24px; font-weight: normal }
+    @media print {
+      #studentView { width: 400px; print-color-adjust: exact; -webkit-print-color-adjust: exact }
+      #studentView #menu, .student-nav a, #viewReport { display: none }
+      .student-nav h1 { grid-column: 2 }
+    }
+  </style>
+</head>
+<body>
+  <input id="upload" type="file" accept="image/*" tabindex="-1" aria-label="从相册选择照片">
+  <div id="warning" role="alert" hidden>浏览器无法保存更改，刷新后内容和防误触状态可能丢失。</div>
+
+<div class="page" id="reportView">
+  <header>
+    <div class="brand">
+      <svg width="33" height="36" viewBox="0 0 36 40" aria-hidden="true">
+        <path fill="#ed202b" d="M2 32C4 13 24 22 23 6Q23 1 34 1C26 8 38 17 20 22Q7 25 2 32Z"/>
+        <path fill="#232626" d="M3 36C7 21 26 28 31 17C31 30 15 26 17 34Q18 37 20 33C20 39 12 41 11 34Q11 31 14 29Q7 31 3 36Z"/>
+      </svg>
+      <strong>学信网</strong><span>在线验证</span>
+    </div>
+    <button id="menu" aria-label="菜单" aria-haspopup="dialog">
+      <svg width="32" height="32" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M1 5h30M1 16h30M1 27h30"/></svg>
+    </button>
+  </header>
+  <section class="tools" aria-label="报告工具">
+    <span>报告语种</span>
+    <button class="lang" aria-pressed="true" data-lang="zh-CN">中文</button>
+    <button class="lang" aria-pressed="false" data-lang="en">英文</button>
+    <button id="download" aria-label="下载或打印报告" aria-haspopup="dialog">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 2h10l5 5v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2" fill="currentColor"/>
+        <path d="M11.5 7v7m-3-3 3 3 3-3M8 17h7" fill="none" stroke="white" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </section>
+  <main lang="zh-CN">
+    <h1>教育部学籍在线验证报告</h1>
+    <button id="photo" aria-label="更换照片">
+      <svg viewBox="0 0 168 224" aria-hidden="true">
+        <title>默认头像插画</title>
+        <defs>
+          <linearGradient id="shirt" x1="0" x2="1" y1="0" y2=".3">
+            <stop stop-color="#263e5d"/><stop offset=".6" stop-color="#182f4e"/><stop offset="1" stop-color="#243d5c"/>
+          </linearGradient>
+        </defs>
+        <path fill="#d6ac99" d="M56 113h56v42l-28 30-28-30z"/>
+        <path fill="#bb8d7d" d="M56 113h56v18q-25 25-56 8z"/>
+        <path fill="#ebc8b6" d="M40 62q-4-42 44-42t44 42l-1 16q11-5 7 11-4 16-11 16c-7 21-27 32-39 32s-32-11-39-32q-7 0-11-16-4-16 7-11z"/>
+        <path fill="#252731" d="M40 85C22 53 36 6 72 10 86-6 128 8 135 40Q139 58 127 85L121 60Q119 49 100 39 85 45 65 44T40 85Z"/>
+        <path fill="#353741" d="M37 51Q44 14 75 16C88 0 125 17 129 41 103 18 77 19 67 32Q52 30 37 51Z"/>
+        <path fill="url(#shirt)" d="M0 224v-39q0-7 9-10l45-22 30 29 30-29 45 22q9 3 9 10v39Z"/>
+        <path fill="#12263f" d="M54 145l30 37 30-37 7 41-19-7-18 15-18-15-19 7Z"/>
+        <path fill="#314963" d="M55 142l29 40-18-8-20 9 2-28zm58 0-29 40 18-8 20 9-2-28z"/>
+        <path stroke="#152a43" stroke-width="2" d="M79 182v42M15 183l8 41m130-41-8 41"/>
+        <g fill="#49617c"><circle cx="85" cy="191" r="2"/><circle cx="85" cy="215" r="2"/></g>
+      </svg>
+      <img alt="个人照片" hidden>
+    </button>
+    <dl id="fields"></dl>
+  </main>
+  <footer>
+    <div>主办单位：教育部学生服务与素质发展中心</div>
+    <div>Copyright © 2003-2027 学信网 All Rights Reserved</div>
+  </footer>
+</div>
+<main id="studentView" class="page" hidden aria-labelledby="studentTitle">
+  <div class="student-nav">
+    <a href="#report" aria-label="返回验证报告">
+      <svg viewBox="0 0 22 36" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M19 3 4 18l15 15"/></svg>
+    </a>
+    <h1 id="studentTitle">高等学籍</h1>
+  </div>
+  <svg class="survey" viewBox="0 0 885 160" role="img" aria-label="院校满意度投票示例，本校的生活条件、环境及综合情况">
+    <defs>
+      <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#4688fa"/><stop offset="1" stop-color="#4b85fb"/></linearGradient>
+    </defs>
+    <rect width="885" height="160" fill="url(#blue)"/>
+    <path fill="#fff" opacity=".1" d="M0 111q89 48 155 14T225 0h90q4 105-70 160H0Z"/>
+    <circle cx="615" cy="166" r="137" fill="#fff" opacity=".06"/>
+    <g fill="#fff" font-weight="700">
+      <text x="32" y="72" font-size="45">院校满意度</text>
+      <path fill="#1d60d9" d="M294 32h49a22 22 0 0 1 0 44h-49q-15 0-20-16l-11-6 11-6q5-16 20-16"/>
+      <text x="298" y="63" font-size="25">投票</text>
+      <text x="32" y="124" font-size="27" letter-spacing="1">本校的生活条件、环境及综合情况</text>
+    </g>
+    <path d="M626 67h139v93H626z" fill="#73b4fc"/>
+    <path d="M626 67h139v18H626z" fill="#aed5ff"/>
+    <g fill="#fff"><circle cx="638" cy="76" r="3.5"/><circle cx="649" cy="76" r="3.5"/><circle cx="660" cy="76" r="3.5"/></g>
+    <path fill="#e1f1ff" d="M639 151v-24h14v-12l14-11 14 11v12h14v24h-22v-7a6 6 0 0 0-12 0v7zM667 102v-7h11v6h-10zM708 108h49v10h-49zM708 134h29v10h-29z"/>
+    <circle cx="667" cy="118" r="4" fill="#79aff4"/>
+    <g font-size="21" font-weight="600" fill="white">
+      <g transform="translate(519 38) rotate(12)"><path fill="#37bb83" d="M20 0h67a20 20 0 0 1 11 37l4 15-18-12H20a20 20 0 0 1 0-40"/><text x="11" y="28">综合情况</text></g>
+      <g transform="translate(525 107) rotate(5)"><path fill="#f26258" d="M20 0h65a20 20 0 0 1 11 37l4 14-18-11H20a20 20 0 0 1 0-40"/><text x="11" y="28">生活条件</text></g>
+      <g transform="translate(762 98) rotate(-10)"><path fill="#9562ed" d="M20 0h68a20 20 0 0 1 0 40H28L9 54l4-15A20 20 0 0 1 20 0"/><text x="12" y="28">校园环境</text></g>
+    </g>
+  </svg>
+  <section class="student-card" aria-label="学籍概览">
+    <div class="identity">
+      <button class="portrait" id="admissionPhoto"><img hidden alt=""><span>录取照片</span></button>
+      <button class="portrait" id="degreePhoto">
+        <svg viewBox="0 0 120 160" aria-hidden="true">
+          <g fill="#ddd"><circle cx="60" cy="62" r="26"/><path d="M17 124a43 35 0 0 1 86 0q0 12-14 12H31q-14 0-14-12"/></g>
+        </svg>
+        <img hidden alt=""><span>学历照片</span>
+      </button>
+      <div class="bio">
+        <button data-field="name"></button>
+        <div class="bio-line"><button data-field="gender"></button><button data-field="birth"></button></div>
+      </div>
+    </div>
+    <div class="school-line"><button data-field="school"></button><button data-field="level"></button></div>
+    <div class="study-line"><button data-field="major"></button><button data-field="mode"></button></div>
+  </section>
+  <section id="studentFields" aria-label="学籍详情"></section>
+  <a href="#report" id="viewReport">查看验证报告</a>
+</main>
+<div role="status" id="notice"></div>
+<dialog aria-labelledby="dialogTitle">
+  <div class="heading">
+    <h2 id="dialogTitle"></h2>
+    <button id="close" aria-label="关闭">
+      <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+    </button>
+  </div>
+  <button hidden id="lock" aria-pressed="false" aria-label="防误触">
+      <svg width="16" height="18" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <rect x="3" y="9" width="14" height="11" rx="2.5"/><path id="shackle" d="M6 9V6a4 4 0 0 1 8 0"/><path d="M10 13v3"/>
+      </svg>
+    <span>防误触</span>
+  </button>
+  <div id="panel"></div>
+</dialog>
+<script>
+'use strict';
+(() => {
+  // 字段编号、中文标签、英文标签和初始示例值。已保存的本机内容优先。
+  const schema = [
+    ['name', '姓名', 'Name', ''],
+    ['gender', '性别', 'Gender', '男'],
+    ['birth', '出生日期', 'Date of birth', ''],
+    ['nation', '民族', 'Ethnicity', '汉族'],
+    ['school', '学校名称', 'Institution', '暨南大学'],
+    ['level', '层次', 'Level', '本科'],
+    ['major', '专业', 'Major', '电子信息'],
+    ['length', '学制', 'Duration', '3 年'],
+    ['category', '学历类别', 'Category', '普通高等教育'],
+    ['mode', '学习形式', 'Study mode', '全日制'],
+    ['college', '分院', 'College', '物理与光电工程学院'],
+    ['dept', '系所', 'Department', ''],
+    ['enroll', '入学日期', 'Enrolled on', '2025年09月13日'],
+    ['status', '学籍状态', 'Status', '在籍（注册学籍）'],
+    ['grad', '预计毕业日期', 'Expected graduation', '2028年06月30日'],
+    ['code', '在线验证码', 'Verification code', ''],
+    ['update', '更新日期', 'Updated on', '2026年08月16日']
+  ];
+  const $ = selector => document.querySelector(selector);
+  const el = (tag, content) => {
+    const node = document.createElement(tag);
+    if (content !== undefined) node.textContent = content;
+    return node;
+  };
+  const photo = $('#photo'), upload = $('#upload'), lock = $('#lock');
+  const dialog = $('dialog'), panel = $('#panel');
+  const key = 'student-demo-v1:' + location.pathname.replace(/index\.html$/, '');
+  let data = {}, photoJob = 0, noticeTimer;
+  try {
+    const stored = JSON.parse(localStorage.getItem(key));
+    if (stored && typeof stored === 'object' && !Array.isArray(stored)) data = stored;
+  } catch { $('#warning').hidden = false; }
+  let locked = data.locked === true;
+  let lang = data.lang === 'en' ? 'en' : 'zh-CN';
+  // 旧版会连同未修改过的默认值一起保存。首次升级只迁移原来的默认层次。
+  const migrateLevel = !data.version && data.values?.level === '硕士研究生';
+  if (migrateLevel) data.values.level = '本科';
+  const readPhoto = url => typeof url === 'string' && url.startsWith('data:image/jpeg;base64,') ? url : '';
+  const readExtra = fields => Object.fromEntries(['identityNo', 'className', 'studentNo']
+    .map(id => [id, typeof fields?.[id] === 'string' ? fields[id] : '']));
+  let extra = readExtra(data.values);
+  let photoURL = readPhoto(data.photo), degreeURL = readPhoto(data.degreePhoto);
+
+  function notify(text) {
+    clearTimeout(noticeTimer);
+    $('#notice').textContent = text;
+    noticeTimer = setTimeout(() => $('#notice').textContent = '', 2400);
+  }
+  function save() {
+    const values = Object.fromEntries(rows.map(r => [r.id, r.editor.value]));
+    try {
+      localStorage.setItem(key, JSON.stringify({ version: 2, locked, lang, photo: photoURL, degreePhoto: degreeURL, values: { ...values, ...extra } }));
+      $('#warning').hidden = true;
+    } catch { $('#warning').hidden = false; }
+  }
+
+  function fit(editor) {
+    editor.style.height = 'auto';
+    if (editor.scrollHeight > editor.clientHeight) {
+      const line = parseFloat(getComputedStyle(editor).lineHeight);
+      editor.style.height = Math.round(editor.scrollHeight / line) * line + 'px';
+    }
+  }
+  const rows = schema.map(([id, zh, en, sample]) => {
+    const row = el('div'), label = el('dt'), cell = el('dd');
+    row.className = 'row' + (id === 'code' ? ' code' : '');
+    const editor = el('textarea'), value = el('span');
+    editor.rows = 1;
+    editor.spellcheck = false;
+    editor.autocomplete = 'off';
+    editor.id = id;
+    editor.value = typeof data.values?.[id] === 'string' ? data.values[id] : sample;
+    value.className = 'value';
+    value.textContent = editor.value;
+    editor.addEventListener('input', () => {
+      if (locked) {
+        editor.value = value.textContent;
+        return;
+      }
+      value.textContent = editor.value;
+      fit(editor);
+      save();
+    });
+    row.addEventListener('click', event => {
+      if (!locked && event.target !== editor) editor.focus();
+    });
+    cell.append(editor, value);
+    row.append(label, cell);
+    $('#fields').append(row);
+    return { id, zh, en, sample, row, label, editor, value };
+  });
+  function resizeFields() {
+    if (!locked && !report.hidden) rows.forEach(r => fit(r.editor));
+  }
+  window.addEventListener('resize', resizeFields);
+  document.fonts?.ready.then(resizeFields);
+
+  function setLanguage(next) {
+    lang = next;
+    $('main').lang = lang;
+    const english = lang === 'en';
+    $('h1').textContent = english ? 'Online Verification Report of Student Record' : '教育部学籍在线验证报告';
+    document.querySelectorAll('.lang').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.lang === lang));
+    for (const r of rows) {
+      r.label.textContent = lang === 'en' ? r.en : r.zh;
+      r.editor.setAttribute('aria-label', r.label.textContent);
+      r.editor.placeholder = lang === 'en' ? 'Enter text' : '请填写';
+    }
+    resizeFields();
+  }
+  document.querySelectorAll('.lang').forEach(btn => btn.onclick = () => {
+    if (lang === btn.dataset.lang) return;
+    setLanguage(btn.dataset.lang);
+    save();
+    if (lang === 'en') notify('已切换英文标题和标签，填写内容保持原样');
+  });
+
+  const admission = $('#admissionPhoto'), degree = $('#degreePhoto');
+  const portrait = $('#photo svg').cloneNode(true);
+  portrait.querySelector('linearGradient').id = 'studentShirt';
+  portrait.querySelector('[fill="url(#shirt)"]').setAttribute('fill', 'url(#studentShirt)');
+  admission.prepend(portrait);
+  function showPhoto(url, isDegree = false) {
+    if (isDegree) degreeURL = url;
+    else photoURL = url;
+    for (const button of isDegree ? [degree] : [photo, admission]) {
+      const img = button.querySelector('img');
+      if (url) img.src = url;
+      else img.removeAttribute('src');
+      img.hidden = !url;
+      button.querySelector('svg').style.display = url ? 'none' : 'block';
+    }
+  }
+  let pickingDegree = false;
+  for (const button of [photo, admission, degree]) {
+    button.onclick = () => {
+      if (locked) return;
+      pickingDegree = button === degree;
+      try {
+        if (typeof upload.showPicker === 'function') upload.showPicker();
+        else upload.click();
+      } catch {
+        upload.click();
+      }
+    };
+  }
+  upload.onchange = async () => {
+    const isDegree = pickingDegree;
+    const file = upload.files[0];
+    upload.value = '';
+    if (!file || locked) return;
+    const job = ++photoJob;
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = url;
+      });
+      // 等待解码期间若锁定、重置或改选了照片，丢弃旧结果。
+      if (locked || job !== photoJob) return;
+      const canvas = el('canvas');
+      canvas.width = 480;
+      canvas.height = 640;
+      const scale = Math.min(img.naturalWidth / canvas.width, img.naturalHeight / canvas.height);
+      const w = canvas.width * scale, h = canvas.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h,
+        0, 0, canvas.width, canvas.height);
+      showPhoto(canvas.toDataURL('image/jpeg', 0.88), isDegree);
+      save();
+    } catch {
+      if (!locked && job === photoJob) notify('无法读取照片，请尝试 JPG 或 PNG 图片');
+    } finally { URL.revokeObjectURL(url); }
+  };
+
+  // 锁定时只显示静态文本，同时关闭所有可写入口。
+  function setLocked(next) {
+    locked = next;
+    ++photoJob;
+    if (locked && document.activeElement instanceof HTMLTextAreaElement) document.activeElement.blur();
+    for (const r of rows) {
+      r.editor.disabled = locked;
+      r.editor.readOnly = locked;
+      r.editor.hidden = locked;
+      r.value.hidden = !locked;
+    }
+    upload.disabled = photo.disabled = admission.disabled = degree.disabled = locked;
+    renderStudent();
+    photo.setAttribute('aria-label', locked ? '照片已锁定' : '更换照片');
+    lock.setAttribute('aria-pressed', String(locked));
+    lock.setAttribute('aria-label', locked ? '防误触已开启，点击解锁' : '开启防误触');
+    $('#lock span').textContent = locked ? '防误触已开启 · 点击解锁' : '开启防误触';
+    $('#shackle').setAttribute('d', 'M6 9V6a4 4 0 0 1 8 0' + (locked ? 'V9' : ''));
+    resizeFields();
+  }
+  lock.onclick = () => {
+    if (!locked) {
+      dialog.close();
+      setLocked(true);
+      save();
+      notify('两页已锁定，文字和照片均不可修改');
+    } else {
+      confirmAction('关闭防误触？', '解锁后，两页的文字和照片都可以修改。', '确认解锁', () => {
+        setLocked(false);
+        save();
+        notify('已解锁，可以编辑');
+      });
+    }
+  };
+
+  function openPanel(title) {
+    $('#notice').textContent = '';
+    $('#dialogTitle').textContent = title;
+    lock.hidden = true;
+    panel.replaceChildren();
+    if (!dialog.open) dialog.showModal();
+    $('#close').focus({preventScroll:true});
+  }
+  $('#close').onclick = () => dialog.close();
+  dialog.onclick = event => {
+    if (event.target !== dialog) return;
+    const {left, top, right, bottom} = dialog.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+  };
+  function action(text, onClick, target = panel) {
+    const btn = el('button', text);
+    btn.className = 'choice';
+    btn.onclick = onClick;
+    target.append(btn);
+    return btn;
+  }
+  function confirmAction(title, details, ok, callback, danger = false) {
+    openPanel(title);
+    const controls = el('div');
+    controls.className = 'confirm';
+    panel.append(el('p', details), controls);
+    action('取消', () => dialog.close(), controls).className = '';
+    action(ok, () => { dialog.close(); callback(); }, controls).className = danger ? 'primary danger' : 'primary';
+  }
+  $('#menu').onclick = () => {
+    openPanel('菜单');
+    lock.hidden = false;
+    panel.append(el('p', locked ? '两页均已锁定，修改前需确认解锁。' :
+      '防误触同时保护两页的文字和照片。修改只保存在当前浏览器。'));
+    const isStudent = !student.hidden;
+    action(isStudent ? '查看验证报告' : '高等学籍', () => {
+      dialog.close();
+      location.hash = isStudent ? 'report' : 'student';
+    }).id = 'switchView';
+    if (!isStudent) {
+      action('搜索报告', searchPanel).id = 'search';
+      action('下载或打印报告', exportPanel);
+    }
+    for (const isDegree of [false, true]) {
+      if (isDegree ? !degreeURL : !photoURL) continue;
+      const title = isDegree ? '移除学历照片' : (isStudent ? '移除录取照片' : '移除照片');
+      const hint = isDegree ? '学历照片将恢复为默认占位图。' : '报告和录取照片将同时恢复为默认插画。';
+      action(title, () => confirmAction(title + '？', hint, '移除', () => {
+        if (locked) return;
+        ++photoJob;
+        showPhoto('', isDegree);
+        save();
+      }, true)).disabled = locked;
+    }
+    action(locked ? '恢复示例数据（已锁定）' : '恢复示例数据', () => {
+      confirmAction('恢复示例数据？', '两个页面的文字和照片都将被替换，此操作无法撤销。', '确认恢复', () => {
+        if (locked) return;
+        ++photoJob;
+        for (const r of rows) r.value.textContent = r.editor.value = r.sample;
+        extra = readExtra({});
+        showPhoto('');
+        showPhoto('', true);
+        renderStudent();
+        setLanguage('zh-CN');
+        save();
+        notify('已恢复示例数据');
+      }, true);
+    }).disabled = locked;
+  };
+  function searchPanel() {
+    openPanel('搜索报告');
+    const query = el('input'), results = el('div');
+    query.type = 'search';
+    query.id = 'query';
+    query.placeholder = '输入字段名或内容';
+    query.setAttribute('aria-label', query.placeholder);
+    panel.append(query, results);
+    query.oninput = () => {
+      results.replaceChildren();
+      const term = query.value.trim().toLowerCase();
+      if (!term) return;
+      for (const r of rows) {
+        const value = r.value.textContent;
+        if (![r.zh, r.en, value].some(s => s.toLowerCase().includes(term))) continue;
+        action(r.label.textContent + '　' + value.slice(0, 32), () => {
+          dialog.close();
+          r.row.scrollIntoView({block:'center'});
+          r.row.classList.add('found');
+          setTimeout(() => r.row.classList.remove('found'), 1600);
+        }, results);
+      }
+      if (!results.childElementCount) results.append(el('p', '未找到匹配的字段'));
+    };
+    query.focus();
+  };
+  $('#download').onclick = exportPanel;
+  function exportPanel() {
+    openPanel('下载或打印报告');
+    action('下载文本（不含照片）', () => {
+      dialog.close();
+      const contents = [$('.course-note').textContent, $('h1').textContent, '',
+        ...rows.map(r => r.label.textContent + '　' + r.value.textContent)];
+      const url = URL.createObjectURL(new Blob(['\uFEFF', contents.join('\r\n')], {type:'text/plain;charset=utf-8'}));
+      const a = el('a');
+      a.href = url;
+      a.download = document.title + '.txt';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    });
+    action('打印 / 存为 PDF（含照片）', () => {
+      dialog.close();
+      window.print();
+    });
+    panel.append(el('p', '能否存为 PDF 取决于手机或浏览器的打印功能。'));
+  }
+  // 两个视图读写同一份资料。高等学籍专有字段不进入验证报告或报告下载。
+  const report = $('#reportView'), student = $('#studentView'), menu = $('#menu');
+  const reportFields = new Map(rows.map(r => [r.id, r]));
+  const studentLabels = { identityNo: '证件号码', className: '班级', studentNo: '学号' };
+  const detailIds = ['nation', 'identityNo', 'length', 'category', 'college', 'dept', 'className',
+    'studentNo', 'enroll', 'status', 'grad'];
+  const labelFor = id => reportFields.get(id)?.zh || studentLabels[id];
+  const valueFor = id => reportFields.get(id)?.editor.value ?? extra[id];
+  for (const id of detailIds) {
+    const btn = el('button');
+    btn.className = 'detail';
+    btn.dataset.field = id;
+    btn.append(el('span', labelFor(id)), el('span'));
+    $('#studentFields').append(btn);
+  }
+  const studentButtons = [...student.querySelectorAll('[data-field]')];
+  for (const btn of studentButtons) {
+    const id = btn.dataset.field;
+    btn.dataset.prompt = labelFor(id);
+    btn.onclick = () => editStudentField(id);
+  }
+  function renderStudent() {
+    for (const btn of studentButtons) {
+      const id = btn.dataset.field, text = valueFor(id);
+      const target = btn.lastElementChild || btn;
+      target.textContent = text;
+      btn.setAttribute('aria-label', labelFor(id) + '，' + (text || '未填写'));
+      btn.disabled = locked;
+    }
+  }
+  function editStudentField(id) {
+    if (locked) return;
+    openPanel('编辑' + labelFor(id));
+    const editor = el('input');
+    editor.id = 'editStudent';
+    editor.setAttribute('aria-label', labelFor(id));
+    editor.autocomplete = 'off';
+    editor.value = valueFor(id);
+    const form = el('form'), controls = el('div');
+    controls.className = 'confirm';
+    const cancel = action('取消', () => dialog.close(), controls);
+    cancel.type = 'button';
+    cancel.className = '';
+    const submit = el('button', '保存');
+    submit.className = 'primary';
+    controls.append(submit);
+    form.append(editor, el('p', reportFields.has(id) ? '保存后，验证报告中的对应内容会同步更新。' :
+      '仅在高等学籍页显示。请使用虚构数据。'), controls);
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (locked || !dialog.open) return;
+      const r = reportFields.get(id);
+      if (r) r.value.textContent = r.editor.value = editor.value;
+      else extra[id] = editor.value;
+      save();
+      renderStudent();
+      dialog.close();
+    };
+    panel.append(form);
+    editor.focus();
+  }
+
+  function route() {
+    if (dialog.open) dialog.close();
+    const isStudent = location.hash === '#student';
+    report.hidden = isStudent;
+    student.hidden = !isStudent;
+    $(isStudent ? '.student-nav' : '#reportView header').append(menu);
+    if (isStudent) {
+      document.title = '高等学籍';
+      renderStudent();
+    } else {
+      setLanguage(lang);
+    }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+
+  // 同站点的其他标签页修改后，也更新当前页的防误触状态和资料。
+  function syncStored(raw) {
+    if (!raw || !$('#warning').hidden) return;
+    let latest;
+    try { latest = JSON.parse(raw); } catch { return; }
+    if (!latest?.values) return;
+    if (dialog.open) dialog.close();
+    for (const r of rows) {
+      const text = latest.values[r.id];
+      if (typeof text === 'string' && text !== r.editor.value) {
+        r.value.textContent = r.editor.value = text;
+      }
+    }
+    extra = readExtra(latest.values);
+    showPhoto(readPhoto(latest.photo));
+    showPhoto(readPhoto(latest.degreePhoto), true);
+    setLanguage(latest.lang === 'en' ? 'en' : 'zh-CN');
+    setLocked(latest.locked === true);
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === key) syncStored(event.newValue);
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      try { syncStored(localStorage.getItem(key)); } catch { $('#warning').hidden = false; }
+    }
+  });
+  showPhoto(photoURL);
+  showPhoto(degreeURL, true);
+  setLocked(locked);
+  route();
+  if (migrateLevel) save();
+})();
+</script>
+</body>
+</html>
